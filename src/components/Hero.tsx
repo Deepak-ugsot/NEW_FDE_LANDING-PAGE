@@ -1,9 +1,7 @@
 import FdeFlow from "@/components/FdeFlow";
 import HeroParticles from "@/components/HeroParticles";
-import { ArrowSwap, DownloadIcon, Laurel, StarIcon } from "@/components/icons";
+import { ArrowSwap, DownloadIcon } from "@/components/icons";
 import { applyHref, site } from "@/lib/site";
-
-const rating = { score: "4.9", outOf: "5", learners: "1,200+" };
 
 export default function Hero() {
   return (
@@ -50,29 +48,6 @@ export default function Hero() {
               <DownloadIcon className="size-5" />
               Download brochure
             </button>
-          </div>
-
-          <div className="animate-rise mt-8 flex items-center gap-3 [animation-delay:460ms] sm:gap-4">
-            <Laurel className="hidden h-12 w-auto text-ink/55 sm:block" />
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-x-4">
-              <span className="sr-only">
-                Rated {rating.score} out of {rating.outOf} by {rating.learners} learners
-              </span>
-              <span aria-hidden="true" className="text-[22px] font-bold tracking-[-0.03em] text-ink tabular-nums sm:text-2xl">
-                {rating.score}
-                <span className="font-medium text-ink/45"> / {rating.outOf}</span>
-              </span>
-              <span aria-hidden="true" className="flex gap-0.5 text-accent drop-shadow-[0_1px_1px_rgba(230,22,31,0.25)]">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <StarIcon key={i} className="size-[18px] sm:size-5" />
-                ))}
-              </span>
-              <span aria-hidden="true" className="hidden h-7 w-px bg-ink/15 sm:block" />
-              <span aria-hidden="true" className="w-full text-base text-ink-soft sm:w-auto sm:text-lg">
-                From <strong className="font-semibold text-ink">{rating.learners}</strong> learners
-              </span>
-            </p>
-            <Laurel className="hidden h-12 w-auto -scale-x-100 text-ink/55 sm:block" />
           </div>
         </div>
 
