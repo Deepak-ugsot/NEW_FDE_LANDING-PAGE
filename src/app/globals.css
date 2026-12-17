@@ -1,26 +1,969 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---------------------------------------------------------------
+   Design tokens
+   Type, spacing and button treatments follow the pentaclay.com
+   reference; colours use the upGrad School of Technology red.
+---------------------------------------------------------------- */
+@theme {
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), "Helvetica Neue", Arial, sans-serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-ink: #050505;
+  --color-ink-soft: #1f1f1f;
+  --color-body: #444444;
+  --color-line: #e6e6e6;
+  --color-accent: #e6161f;
+  --color-accent-deep: #b81118;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-s: 4px;
+  --radius-m: 8px;
+
+  --breakpoint-nav: 900px;
+
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-sheen: hero-sheen 18s ease-in-out infinite alternate;
+  --animate-ck-sweep: ck-sweep 6s linear infinite;
+
+  @keyframes rise {
+    0% {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes hero-sheen {
+    0% {
+      transform: translateX(-6%);
+    }
+    100% {
+      transform: translateX(6%);
+    }
+  }
+  @keyframes ck-sweep {
+    100% {
+      --ck-a: 360deg;
+    }
   }
 }
 
+/* Placeholder phone feed: scrolls one card at a time. */
+@keyframes reel-feed {
+  0%, 7% { transform: translateY(0); }
+  12.5%, 19.5% { transform: translateY(-6.25%); }
+  25%, 32% { transform: translateY(-12.5%); }
+  37.5%, 44.5% { transform: translateY(-18.75%); }
+  50%, 57% { transform: translateY(-25%); }
+  62.5%, 69.5% { transform: translateY(-31.25%); }
+  75%, 82% { transform: translateY(-37.5%); }
+  87.5%, 94.5% { transform: translateY(-43.75%); }
+  100% { transform: translateY(-50%); }
+}
+
+/* Page gutter: 32px on small screens, centres a 1200px column on large ones. */
+:root {
+  --side: max(16px, calc((100% - 1200px) / 2));
+  --nav-h: 60px;
+}
+@media (min-width: 640px) {
+  :root {
+    --side: max(32px, calc((100% - 1200px) / 2));
+  }
+}
+@media (min-width: 900px) {
+  :root {
+    --nav-h: 72px;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps anchor targets clear of the sticky navbar. */
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+}
+
+/* Lenis eases wheel scrolling itself; native smooth would fight it. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Titles use Sora, body copy stays Inter. In the base layer so a font-*
+   utility on a heading can still override it. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+:where(a, button):focus-visible {
+  outline: 2px solid var(--color-accent-deep);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------
+   Buttons: a solid fill with an animated metallic "rim" border.
+---------------------------------------------------------------- */
+@property --ck-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 24px;
+    border-radius: var(--radius-s);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+      color 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .btn-rim {
+    --rim: conic-gradient(
+      from var(--ck-a),
+      #3a3a3a 0deg,
+      #9a9a9a 40deg,
+      #f7f7f7 70deg,
+      #bdbdbd 100deg,
+      #5a5a5a 140deg,
+      #dadada 175deg,
+      #ffb59a 205deg,
+      #ffffff 225deg,
+      #9aa4b8 255deg,
+      #c9d3ea 280deg,
+      #4a4a4a 320deg,
+      #3a3a3a 360deg
+    );
+    --fill: var(--color-ink);
+    border: 2px solid transparent;
+    background:
+      linear-gradient(var(--fill), var(--fill)) padding-box,
+      var(--rim) border-box;
+    animation: var(--animate-ck-sweep);
+  }
+
+  .btn-dark {
+    --fill: var(--color-ink);
+    color: #fff;
+  }
+  .btn-dark:hover {
+    --fill: #1f1f1f;
+  }
+
+  .btn-light {
+    --fill: #ffffff;
+    color: var(--color-ink);
+  }
+  .btn-light:hover {
+    --fill: #f4f4f5;
+  }
+
+  /* Arrow that slides out and back in on hover. */
+  .arr-swap {
+    position: relative;
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    overflow: hidden;
+    flex: none;
+  }
+  .arr-swap > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition:
+      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .arr-swap > svg + svg {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  :is(a, button):is(:hover, :focus-visible) .arr-swap > svg:first-child {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+  :is(a, button):is(:hover, :focus-visible) .arr-swap > svg + svg {
+    transform: none;
+    opacity: 1;
+    transition-delay: 0.06s;
+  }
+
+  /* ---------------------------------------------------------------
+     Hero backdrop: faint vertical pinstripes, faded out behind the
+     copy, with a slow diagonal sheen moving across them.
+  ---------------------------------------------------------------- */
+  .hero-bg::before,
+  .hero-bg::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .hero-bg::before {
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(5, 5, 5, 0.043) 0,
+      rgba(5, 5, 5, 0.043) 1px,
+      transparent 1px,
+      transparent 9px,
+      rgba(255, 255, 255, 0.55) 9px,
+      rgba(255, 255, 255, 0.55) 11px,
+      transparent 11px,
+      transparent 22px
+    );
+    mask:
+      radial-gradient(60% 55% at 50% 34%, transparent 30%, #000 85%) intersect,
+      linear-gradient(#000 55%, transparent 92%);
+  }
+  .hero-bg::after {
+    inset: 0 -10%;
+    background:
+      linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.55) 46%, transparent 54%),
+      linear-gradient(112deg, transparent 58%, rgba(255, 255, 255, 0.3) 62%, transparent 66%);
+    mask: linear-gradient(#000 60%, transparent 95%);
+    animation: var(--animate-sheen);
+  }
+  @media (max-width: 899px) {
+    .hero-bg::before {
+      opacity: 0.45;
+    }
+  }
+
+  /* Halftone dot field under the flow diagram. */
+  .flow-dots {
+    background-image: radial-gradient(rgba(5, 5, 5, 0.13) 1px, transparent 1.5px);
+    background-size: 10px 10px;
+    mask:
+      linear-gradient(180deg, transparent, #000 35%, #000 65%, transparent) intersect,
+      linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  }
+
+  /* ---------------------------------------------------------------
+     Course preview reel: browser + phone mockup that scales as one
+     piece (sizes are in cqw of the panel), like the pentaclay reel.
+     Mobile stacks it taller so the phone stays readable.
+  ---------------------------------------------------------------- */
+  .reel {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 100 / 106;
+    --bx: 5cqw;
+    --by: 5cqw;
+    --bw: 90cqw;
+    --px: 57cqw;
+    --py: 22cqw;
+    --pw: 38cqw;
+    --cy: 63cqw;
+    --cw: 48cqw;
+  }
+  @media (min-width: 640px) {
+    .reel {
+      aspect-ratio: 16 / 9;
+      --bx: 8cqw;
+      --by: 4.4cqw;
+      --bw: 72cqw;
+      --px: 75.6cqw;
+      --py: 16.5cqw;
+      --pw: 16.8cqw;
+      --cy: 49.6cqw;
+      --cw: 64cqw;
+    }
+  }
+  .reel-browser {
+    container-type: inline-size;
+    position: absolute;
+    left: var(--bx);
+    top: var(--by);
+    width: var(--bw);
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgba(5, 5, 5, 0.06),
+      0 18px 40px -24px rgba(5, 5, 5, 0.35);
+  }
+  .reel-chrome {
+    display: flex;
+    align-items: center;
+    gap: 2.4cqw;
+    height: 3.3cqw;
+    min-height: 14px;
+    padding: 0 1.4cqw;
+    background: #fafafa;
+    border-bottom: 1px solid #ececec;
+  }
+  .reel-dots {
+    display: flex;
+    gap: 0.6cqw;
+  }
+  .reel-dots i {
+    width: 0.85cqw;
+    height: 0.85cqw;
+    min-width: 4px;
+    min-height: 4px;
+    border-radius: 50%;
+    background: #d9d9d9;
+  }
+  .reel-url {
+    width: 34cqw;
+    padding: 0.35cqw 1cqw;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 2px;
+    color: #6b6b6b;
+    font-size: max(6px, 1.15cqw);
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .reel-screen {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #0b0b0e;
+  }
+  .reel-thumb {
+    background:
+      radial-gradient(42% 60% at 80% 50%, rgba(230, 22, 31, 0.32), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3.2cqw),
+      linear-gradient(180deg, #121216, #060608);
+  }
+  .reel-phone {
+    position: absolute;
+    left: var(--px);
+    top: var(--py);
+    width: var(--pw);
+    aspect-ratio: 9 / 19;
+    padding: calc(var(--pw) * 0.03);
+    border-radius: calc(var(--pw) * 0.15);
+    background: #0a0a0a;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 24px 48px -20px rgba(5, 5, 5, 0.45);
+  }
+  .reel-phone-screen {
+    container-type: inline-size;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: calc(var(--pw) * 0.12);
+    background: #fff;
+  }
+  .reel-island {
+    position: absolute;
+    top: 3cqw;
+    left: 50%;
+    width: 30cqw;
+    height: 8.5cqw;
+    border-radius: 99px;
+    background: #0a0a0a;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+  .reel-caption {
+    position: absolute;
+    left: var(--bx);
+    top: var(--cy);
+    width: var(--cw);
+    font-size: clamp(12px, 1.35cqw, 17px);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .reel-caption strong {
+    margin-right: 0.5em;
+  }
+  @media (max-width: 639px) {
+    .reel-caption strong {
+      display: block;
+    }
+  }
+
+  /* Placeholder feed: scrolls one card at a time, like a screen recording. */
+  .reel-feed {
+    animation: reel-feed 18s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  [data-paused] .reel-feed {
+    animation-play-state: paused;
+  }
+
+  /* Pinstripes either side of the reel, fading out top and bottom. */
+  .reel-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(5, 5, 5, 0.043) 0,
+      rgba(5, 5, 5, 0.043) 1px,
+      transparent 1px,
+      transparent 22px
+    );
+    mask: linear-gradient(transparent, #000 20%, #000 70%, transparent);
+    opacity: 0.7;
+  }
+
+  .btn-dark {
+    box-shadow:
+      0 1px 2px rgba(5, 5, 5, 0.12),
+      0 10px 24px -10px rgba(5, 5, 5, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .btn-light {
+    box-shadow:
+      0 1px 2px rgba(5, 5, 5, 0.05),
+      0 10px 24px -14px rgba(20, 32, 48, 0.3);
+  }
+}
+
+/* Perks ("What ₹99 unlocks"), see PerksStage. A dark display that is sticky
+   beside the list on desktop and pinned under the nav on phones (the particle
+   canvas inside is PerksCanvas). */
+.pk-aside {
+  --h: min(72vw, 300px);
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 2;
+  background: #fff;
+  padding-bottom: 12px;
+}
+/* Phones: cover the strip above the panel too (the nav hides on scroll). */
+.pk-aside::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--nav-h)) calc(-1 * var(--side)) 100%;
+  background: #fff;
+}
+.pk-aside::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 28px;
+  background: linear-gradient(#fff, transparent);
+  pointer-events: none;
+}
+.pk-panel {
+  height: var(--h);
+}
+@media (min-width: 900px) {
+  .pk-aside {
+    --h: min(calc(100svh - var(--nav-h) - 48px), 620px);
+    top: max(calc(var(--nav-h) + 24px), calc((100svh - var(--h)) / 2));
+    background: none;
+    padding-bottom: 0;
+  }
+  .pk-aside::before,
+  .pk-aside::after {
+    display: none;
+  }
+}
+/* Projects wall ("What you'll ship."): a sideways scroller that ProjectsWall
+   drifts on its own; it can be dragged, swiped or scrolled by hand. */
+.proj-wall {
+  --gap: 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 8px 0 32px;
+  cursor: grab;
+  user-select: none;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.proj-wall::-webkit-scrollbar {
+  display: none;
+}
+.proj-wall[data-dragging] {
+  cursor: grabbing;
+}
+.proj-wall:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.proj-row {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+}
+.proj-track {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+}
+.proj-frame {
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.proj-card:hover .proj-frame {
+  transform: translateY(-6px);
+}
+.proj-wall[data-dragging] .proj-frame {
+  transform: none;
+}
+@media (min-width: 760px) {
+  .proj-wall {
+    --gap: 32px;
+    padding-bottom: 40px;
+  }
+}
+
+/* Curriculum (dark band): phase tabs and a draggable, snapping row of phase
+   cards. CurriculumTrack sets data-dragging while the mouse drags it. */
+.cur-tabs {
+  scrollbar-width: none;
+}
+.cur-tabs::-webkit-scrollbar {
+  display: none;
+}
+.cur-track {
+  --cw: 90%;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  /* Full-bleed: cards run to the screen edges, but snap to the page's
+     content column. */
+  padding-inline: var(--side);
+  scroll-padding-inline: var(--side);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.cur-track::-webkit-scrollbar {
+  display: none;
+}
+.cur-track::after {
+  content: "";
+  flex: 0 0 calc(100% - var(--cw) - 12px);
+}
+.cur-track[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.cur-card {
+  flex: 0 0 var(--cw);
+  scroll-snap-align: start;
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--color-ink);
+}
+.cur-panel .cur-modules {
+  max-height: 380px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(5, 5, 5, 0.18) transparent;
+}
+@media (min-width: 900px) {
+  .cur-track {
+    --cw: min(880px, 84%);
+    align-items: stretch;
+    gap: 16px;
+  }
+  .cur-track::after {
+    flex-basis: calc(100% - var(--cw) - 16px);
+  }
+  .cur-card {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 32px;
+    padding: 32px;
+    min-height: 460px;
+  }
+  .cur-panel .cur-modules {
+    position: absolute;
+    inset: 0;
+    max-height: none;
+  }
+}
+
+/* ---------- Disciplines accordion ("One role. Multiple disciplines.") ---------- */
+.dsc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dsc-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.dsc-item[data-open] .dsc-panel {
+  grid-template-rows: 1fr;
+}
+.dsc-panel .dsc-art {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dsc-item[data-open] .dsc-art {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
+.dsc-ico::before,
+.dsc-ico::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 1.75px;
+  background: #050505;
+  translate: -50% -50%;
+  transition: rotate 0.3s ease, background-color 0.3s ease;
+}
+.dsc-ico::after {
+  rotate: 90deg;
+}
+.dsc-item[data-open] .dsc-ico::before,
+.dsc-item[data-open] .dsc-ico::after {
+  background: #fff;
+}
+.dsc-item[data-open] .dsc-ico::after {
+  rotate: 0deg;
+}
+.dsc-art svg {
+  font-family: inherit;
+}
+.dsc-art .bx {
+  fill: #fff;
+  stroke: #050505;
+  stroke-width: 1.25;
+}
+.dsc-art .acs {
+  stroke: #e6161f;
+  stroke-width: 1.5;
+}
+.dsc-art .sk {
+  fill: none;
+  stroke: #050505;
+  stroke-width: 1.25;
+}
+.dsc-art .dl {
+  fill: none;
+  stroke: rgba(5, 5, 5, 0.45);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+}
+.dsc-art .ln {
+  fill: rgba(5, 5, 5, 0.14);
+}
+.dsc-art .mu {
+  fill: rgba(5, 5, 5, 0.22);
+}
+.dsc-art .ac {
+  fill: #e6161f;
+}
+.dsc-art .spark {
+  fill: none;
+  stroke: #e6161f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dsc-art text {
+  fill: #050505;
+  font-size: 12px;
+  font-weight: 500;
+}
+.dsc-art text.sm {
+  fill: rgba(5, 5, 5, 0.55);
+  font-size: 11px;
+}
+.dsc-art text.bd {
+  font-size: 14px;
+  font-weight: 600;
+}
+.dsc-art text.xl {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.dsc-art text.act {
+  fill: #e6161f;
+  font-size: 11px;
+}
+
+/* ---------- Who is an FDE (three steps, one role) ---------- */
+/* One 6s cycle: each card is "on" for a third of it, one after another. */
+.who-card {
+  transition: border-color 0.3s;
+  animation: who-card 6s infinite;
+  animation-delay: calc(var(--i) * 2s);
+}
+.who-bar {
+  transform: scaleX(0);
+  animation: who-bar 6s infinite;
+  animation-delay: calc(var(--i) * 2s);
+}
+.who-step {
+  color: rgba(5, 5, 5, 0.55);
+  animation: who-on 6s infinite;
+  animation-delay: calc(var(--i) * 2s);
+}
+.who-dot {
+  border-color: rgba(5, 5, 5, 0.2);
+}
+.who-dot::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(5, 5, 5, 0.25);
+  animation: who-dot 6s infinite;
+  animation-delay: calc(var(--i) * 2s);
+}
+.who-flow .base {
+  fill: none;
+  stroke: rgba(5, 5, 5, 0.18);
+  stroke-width: 1.25;
+}
+.who-flow .pulse {
+  fill: none;
+  stroke: #e6161f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 16 100;
+  stroke-dashoffset: 16;
+  opacity: 0;
+  animation: who-flow 6s linear infinite;
+  animation-delay: calc(var(--i) * 2s + 0.4s);
+}
+@keyframes who-card {
+  0%,
+  30% {
+    border-color: rgba(230, 22, 31, 0.45);
+    box-shadow: 0 24px 48px -32px rgba(230, 22, 31, 0.35);
+  }
+  36%,
+  100% {
+    border-color: #e6e6e6;
+    box-shadow: none;
+  }
+}
+@keyframes who-bar {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  30% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  36%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes who-on {
+  0%,
+  30% {
+    color: #e6161f;
+  }
+  36%,
+  100% {
+    color: rgba(5, 5, 5, 0.55);
+  }
+}
+@keyframes who-dot {
+  0%,
+  30% {
+    background: #e6161f;
+    box-shadow: 0 0 0 4px rgba(230, 22, 31, 0.15);
+  }
+  36%,
+  100% {
+    background: rgba(5, 5, 5, 0.25);
+    box-shadow: none;
+  }
+}
+@keyframes who-flow {
+  0% {
+    stroke-dashoffset: 16;
+    opacity: 1;
+  }
+  26% {
+    stroke-dashoffset: -100;
+    opacity: 1;
+  }
+  27%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+/* ---------- FAQ (<details name="faq">) ---------- */
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary:focus-visible {
+  outline: 2px solid #e6161f;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.faq-ico::before,
+.faq-ico::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 1.75px;
+  background: #050505;
+  translate: -50% -50%;
+  transition: rotate 0.3s ease, background-color 0.3s ease;
+}
+.faq-ico::after {
+  rotate: 90deg;
+}
+.faq-item[open] .faq-ico::before,
+.faq-item[open] .faq-ico::after {
+  background: #fff;
+}
+.faq-item[open] .faq-ico::after {
+  rotate: 0deg;
+}
+/* Smooth open and close where the browser can animate <details>. */
+@supports (interpolate-size: allow-keywords) {
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+      content-visibility 0.4s allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* ---------- Updates (above the FAQ) ---------- */
+/* Question tags: tilted, straighten on hover. */
+.upd-q {
+  transform: rotate(var(--r, 0deg));
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.upd-q:hover {
+  transform: rotate(0deg);
+}
+/* Form card: a rim that slowly turns (same colours as the .btn-rim buttons). */
+.upd-card {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#f7f7f5, #f7f7f5) padding-box,
+    conic-gradient(
+        from var(--ck-a),
+        #3a3a3a 0deg,
+        #9a9a9a 40deg,
+        #f7f7f7 70deg,
+        #bdbdbd 100deg,
+        #5a5a5a 140deg,
+        #dadada 175deg,
+        #ffb59a 205deg,
+        #ffffff 225deg,
+        #9aa4b8 255deg,
+        #c9d3ea 280deg,
+        #4a4a4a 320deg,
+        #3a3a3a 360deg
+      )
+      border-box;
+  box-shadow:
+    0 16px 40px -20px rgba(0, 0, 0, 0.22),
+    0 0 32px -8px rgba(255, 140, 100, 0.28),
+    0 0 40px -10px rgba(140, 160, 215, 0.3);
+  animation: ck-sweep 10s linear infinite;
+}
+
+/* ---------- Footer band ("Ready to become an FDE?") ---------- */
+.foot-marq {
+  animation: foot-marq 36s linear infinite;
+}
+.foot-band:hover .foot-marq,
+.foot-band:focus-visible .foot-marq {
+  animation-play-state: paused;
+}
+.foot-band:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -6px;
+}
+@keyframes foot-marq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foot-marq,
+  .upd-card {
+    animation: none;
+  }
+  .upd-q {
+    transition: none;
+  }
+  .faq-item::details-content,
+  .faq-ico::before,
+  .faq-ico::after {
+    transition: none;
+  }
+  .who-card,
+  .who-bar,
+  .who-step,
+  .who-dot::after,
+  .who-flow .pulse {
+    animation: none;
+  }
+  .proj-frame,
+  .dsc-panel,
+  .dsc-panel .dsc-art,
+  .dsc-ico::before,
+  .dsc-ico::after {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .btn-rim {
+    animation: none;
+    --ck-a: 30deg;
+  }
+  .hero-bg::after,
+  .animate-rise,
+  .reel-feed {
+    animation: none !important;
+  }
+  .arr-swap > svg {
+    transition: none !important;
+  }
 }
